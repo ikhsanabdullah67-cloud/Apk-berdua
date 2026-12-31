@@ -1,264 +1,245 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171126">
-<title>Our Private Video Call</title>
+<title>Video Call Berdua</title>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top,#38234e,#171126 55%,#0d0a14);color:#fff;min-height:100vh}
-main{width:min(940px,100%);margin:auto;padding:24px 16px 40px}
-header{text-align:center;padding:12px 0 22px}
-h1{font-size:clamp(27px,6vw,40px);margin:8px 0;color:#ffd7ef}
-.sub{color:#c9bdd4;font-size:14px}
-.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.video-card{position:relative;background:#241b30;border:1px solid #594365;border-radius:18px;overflow:hidden;aspect-ratio:4/3;min-height:150px}
-video{width:100%;height:100%;object-fit:cover;background:#100d16}
-.tag{position:absolute;left:10px;top:10px;background:#140f1dcc;padding:6px 10px;border-radius:20px;font-size:12px}
-.placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cdbbd5;padding:15px;font-size:14px;pointer-events:none}
-.panel{margin-top:16px;background:#21192b;border:1px solid #4a3857;border-radius:18px;padding:17px}
-h2{font-size:17px;margin:0 0 12px;color:#ffd7ef}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-input{flex:1;min-width:180px;background:#120e19;border:1px solid #6b5479;color:white;border-radius:12px;padding:13px;font-size:15px}
-button{border:0;border-radius:12px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer;color:white;background:#9d4d91}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.secondary{background:#493653}
-button.danger{background:#b43d59}
-button.good{background:#367c68}
-.myid{font-weight:700;letter-spacing:1px;color:#ffe0f3;word-break:break-all}
-.status{margin-top:12px;color:#d8cadd;font-size:13px;min-height:20px}
-.note{font-size:12px;line-height:1.6;color:#bcaec5;margin-top:12px}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-@media(max-width:560px){.videos{grid-template-columns:1fr}.video-card{aspect-ratio:16/10}.controls button{flex:1}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#42254f,#171126 58%,#0d0a14);color:#fff;font-family:system-ui,Arial,sans-serif}
+main{width:min(900px,100%);margin:auto;padding:22px 15px 40px}header{text-align:center;padding:8px 0 20px}h1{color:#ffd7ef;font-size:clamp(27px,6vw,38px);margin:8px 0}.muted{color:#cbbbd2;font-size:13px;line-height:1.55}
+.panel{background:#21192b;border:1px solid #4d3a59;border-radius:17px;padding:17px;margin:13px 0}
+h2{font-size:17px;color:#ffd7ef;margin:0 0 12px}
+input{width:100%;background:#120e19;border:1px solid #6b5479;color:#fff;border-radius:11px;padding:13px;font-size:16px;margin:5px 0 10px}
+button{border:0;border-radius:11px;padding:12px 15px;background:#a24f94;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#4c3857}.good{background:#367c68}.danger{background:#b43d59}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.status{font-size:13px;line-height:1.5;color:#e4d5e9;min-height:20px;margin-top:10px;overflow-wrap:anywhere}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.video{position:relative;aspect-ratio:4/3;background:#100d16;border:1px solid #594365;border-radius:15px;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:9px;left:9px;background:#140f1dcc;padding:5px 9px;border-radius:18px;font-size:12px}
+.hidden{display:none!important}.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.controls button{flex:1}
+.small{font-size:12px;color:#bcaec5;line-height:1.6}.phone-display{color:#ffe0f3;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:560px){.videos{grid-template-columns:1fr}.video{aspect-ratio:16/10}.row button{width:100%}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
-<body>
-<main>
-<header>
-  <div style="font-size:30px">💕</div>
-  <h1>Our Private Video Call</h1>
-  <div class="sub">Ruang video pribadi untuk kamu dan orang tersayang</div>
-</header>
+<body><main>
+<header><div style="font-size:30px">💕</div><h1>Video Call Berdua</h1><div class="muted">Panggilan pribadi menggunakan nomor HP dan PIN</div></header>
 
-<section class="videos">
-  <div class="video-card">
-    <video id="localVideo" autoplay muted playsinline></video>
-    <div class="tag">Kamera kamu</div>
-    <div class="placeholder" id="localPlaceholder">Kamera kamu belum dinyalakan</div>
-  </div>
-  <div class="video-card">
-    <video id="remoteVideo" autoplay playsinline></video>
-    <div class="tag">Kamera pacar</div>
-    <div class="placeholder" id="remotePlaceholder">Menunggu pacar terhubung 💗</div>
-  </div>
+<section class="panel" id="authPanel">
+ <h2 id="authTitle">Masuk ke akun</h2>
+ <label class="small" for="phone">Nomor HP (contoh 081234567890)</label>
+ <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Masukkan nomor HP">
+ <label class="small" for="pin">PIN (minimal 6 karakter)</label>
+ <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN">
+ <div class="row">
+  <button id="authBtn">Masuk</button>
+  <button id="toggleAuth" class="secondary">Buat akun</button>
+ </div>
+ <div class="status" id="authStatus" role="status" aria-live="polite"></div>
+ <p class="small">Nomor HP hanya dipakai sebagai nama akun. Tanpa OTP berarti kami tidak memverifikasi bahwa nomor tersebut benar-benar milikmu. Jangan gunakan PIN yang sama dengan PIN penting lainnya.</p>
 </section>
 
-<section class="panel">
-  <h2>1. Nyalakan kamera</h2>
-  <div class="row">
-    <button id="startBtn" class="good">Aktifkan kamera & mikrofon</button>
-  </div>
-  <div class="status" id="myIdStatus">Menyiapkan layanan panggilan...</div>
-</section>
-
-<section class="panel">
-  <h2>2. Hubungkan dengan pacar</h2>
-  <p class="note" style="margin-top:0">Bagikan ID kamu kepada pacar. Pacar memasukkan ID tersebut di kolom ini lalu menekan Hubungi. Pastikan kalian berdua sudah menyalakan kamera.</p>
-  <div class="row">
-    <input id="peerIdInput" placeholder="Masukkan ID pacar di sini" autocomplete="off">
-    <button id="callBtn" disabled>Hubungi</button>
-  </div>
-  <div class="note">ID panggilan kamu:</div>
-  <div class="row" style="align-items:center;margin-top:6px">
-    <div class="myid" id="myId">Menunggu...</div>
-    <button id="copyBtn" class="secondary" disabled>Salin ID</button>
-  </div>
-  <div class="status" id="status" role="status" aria-live="polite">Silakan aktifkan kamera terlebih dahulu.</div>
+<section id="appPanel" class="hidden">
+ <section class="panel">
+  <div class="row"><div><div class="small">Akun aktif</div><div class="phone-display" id="myPhone"></div></div><button id="logoutBtn" class="secondary">Keluar</button></div>
+ </section>
+ <section class="videos">
+  <div class="video"><video id="localVideo" autoplay muted playsinline></video><div class="tag">Kamera kamu</div></div>
+  <div class="video"><video id="remoteVideo" autoplay playsinline></video><div class="tag">Kamera pacar</div></div>
+ </section>
+ <section class="panel">
+  <h2>Kamera dan mikrofon</h2>
   <div class="controls">
-    <button id="micBtn" class="secondary" disabled>Matikan mikrofon</button>
-    <button id="cameraBtn" class="secondary" disabled>Ganti kamera</button>
-    <button id="endBtn" class="danger" disabled>Akhiri panggilan</button>
+   <button id="cameraStart" class="good">Aktifkan kamera</button>
+   <button id="micBtn" class="secondary" disabled>Matikan mikrofon</button>
+   <button id="flipBtn" class="secondary" disabled>Ganti kamera</button>
   </div>
+  <div class="status" id="cameraStatus">Aktifkan kamera dan mikrofon sebelum menelepon.</div>
+ </section>
+ <section class="panel">
+  <h2>Hubungi pacar</h2>
+  <label class="small" for="friendPhone">Nomor HP pacar</label>
+  <input id="friendPhone" type="tel" inputmode="tel" placeholder="Masukkan nomor HP pacar">
+  <div class="controls">
+   <button id="callBtn" disabled>📹 Mulai video call</button>
+   <button id="endBtn" class="danger" disabled>Akhiri panggilan</button>
+  </div>
+  <div class="status" id="callStatus" role="status" aria-live="polite">Pacar harus sudah membuat akun dan sedang membuka website ini.</div>
+ </section>
+ <p class="small">Agar bisa saling menelepon, kedua orang harus sudah membuat akun, sedang online, dan mengizinkan akses kamera/mikrofon. Video dikirim melalui koneksi WebRTC; jika jaringan operator/router membatasi koneksi, server TURN tambahan mungkin diperlukan.</p>
 </section>
-
-<p class="note">Privasi: kamera dan mikrofon hanya aktif setelah kamu memberi izin. Jangan bagikan ID panggilan kepada orang lain. Untuk keamanan, akhiri panggilan setelah selesai.</p>
 </main>
-
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const localVideo = $('localVideo'), remoteVideo = $('remoteVideo');
-  let peer = null, localStream = null, currentCall = null;
-  let facingMode = 'user', micOn = true, cameraOn = true, myPeerId = '';
+'use strict';
+const SUPABASE_URL = 'https://buhsqoovxamfmprxfhhx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_wyhsw9cexJHvJoUdW1HzMw_sS7GTKDo';
+const $ = id => document.getElementById(id);
+const authStatus = m => $('authStatus').textContent = m;
+const cameraStatus = m => $('cameraStatus').textContent = m;
+const callStatus = m => $('callStatus').textContent = m;
+let client = null, sessionUser = null, phoneNumber = '', peer = null, stream = null, activeCall = null;
+let registering = false, facing = 'user', micEnabled = true;
 
-  function status(message){ $('status').textContent = message; }
-  function setMyId(message){ $('myIdStatus').textContent = message; }
-  function setPlaceholder(id, show){ $(id).style.display = show ? 'grid' : 'none'; }
+function normalizePhone(value){ return value.replace(/[^\d]/g,''); }
+function emailAlias(phone){ return phone + '@phone-login.example.com'; }
 
-  function initPeer(){
-    if (typeof Peer === 'undefined') {
-      setMyId('Gagal memuat layanan panggilan. Periksa koneksi internet lalu muat ulang halaman.');
-      status('Library panggilan tidak berhasil dimuat.');
-      return;
+function setupClient(){
+ if (!window.supabase || !window.supabase.createClient) {
+   authStatus('Gagal memuat Supabase. Periksa koneksi internet atau pemblokir konten.');
+   $('authBtn').disabled = true; return false;
+ }
+ client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ return true;
+}
+
+function setLoggedIn(on){
+ $('authPanel').classList.toggle('hidden',on);
+ $('appPanel').classList.toggle('hidden',!on);
+}
+function setAuthMode(create){
+ registering = create;
+ $('authTitle').textContent = create ? 'Buat akun baru' : 'Masuk ke akun';
+ $('authBtn').textContent = create ? 'Daftar' : 'Masuk';
+ $('toggleAuth').textContent = create ? 'Saya sudah punya akun' : 'Buat akun';
+ $('pin').autocomplete = create ? 'new-password' : 'current-password';
+ authStatus('');
+}
+
+async function authenticate(){
+ const phone = normalizePhone($('phone').value);
+ const pin = $('pin').value;
+ if(phone.length < 8 || phone.length > 15){authStatus('Masukkan nomor HP yang benar, 8–15 digit.');return;}
+ if(pin.length < 6){authStatus('PIN minimal 6 karakter.');return;}
+ $('authBtn').disabled = true;
+ authStatus(registering ? 'Membuat akun...' : 'Memeriksa akun...');
+ try{
+   let result;
+   if(registering){
+     result = await client.auth.signUp({email:emailAlias(phone),password:pin});
+     if(result.error) throw result.error;
+     if(!result.data.session){
+       authStatus('Akun dibuat, tetapi sesi belum aktif. Buka Supabase → Authentication → Sign In / Providers → Email, lalu matikan Confirm email. Setelah itu coba daftar lagi atau masuk.');
+       return;
+     }
+   }else{
+     result = await client.auth.signInWithPassword({email:emailAlias(phone),password:pin});
+     if(result.error) throw result.error;
+   }
+   sessionUser = result.data.user;
+   phoneNumber = phone;
+   await enterApp();
+ }catch(e){
+   const msg = (e && e.message) ? e.message : String(e);
+   authStatus(msg.includes('Invalid login credentials') ? 'Nomor HP atau PIN salah.' : 'Gagal: ' + msg);
+ }finally{$('authBtn').disabled = false;}
+}
+
+async function enterApp(){
+ setLoggedIn(true); $('myPhone').textContent = phoneNumber;
+ callStatus('Menyambungkan layanan panggilan...');
+ if(typeof Peer === 'undefined'){
+   callStatus('PeerJS tidak berhasil dimuat. Periksa koneksi internet, lalu muat ulang halaman.');return;
+ }
+ peer = new Peer(undefined,{debug:1});
+ peer.on('open', async id => {
+   try{
+     const {error} = await client.from('video_profiles').upsert(
+       {user_id:sessionUser.id,phone:phoneNumber,peer_id:id,updated_at:new Date().toISOString()},
+       {onConflict:'user_id'}
+     );
+     if(error) throw error;
+     callStatus('Siap menerima panggilan. Nomor akun kamu: ' + phoneNumber);
+   }catch(e){callStatus('Gagal menyimpan profil: '+e.message+'. Pastikan SQL setup sudah dijalankan.');}
+ });
+ peer.on('call', call => {
+   if(!stream){callStatus('Ada panggilan masuk. Aktifkan kamera lalu minta pacar menelepon lagi.');return;}
+   if(activeCall) activeCall.close();
+   activeCall=call; call.answer(stream); attachCall(call);
+   $('endBtn').disabled=false; callStatus('Panggilan masuk tersambung ❤️');
+ });
+ peer.on('error', e => {
+   const msg = e.type==='peer-unavailable' ? 'Pacar sedang offline atau belum membuka website.' : 'Layanan panggilan: '+e.type;
+   callStatus(msg);
+ });
+ peer.on('disconnected',()=>callStatus('Koneksi layanan panggilan terputus. Muat ulang halaman.'));
+}
+
+async function startCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){cameraStatus('Kamera memerlukan HTTPS. Buka website melalui GitHub Pages HTTPS.');return;}
+  const next = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:true});
+  const old=stream; stream=next; $('localVideo').srcObject=stream;
+  $('micBtn').disabled=false; $('flipBtn').disabled=false; $('callBtn').disabled=false;
+  if(old){
+   if(activeCall?.peerConnection){
+    for(const track of next.getTracks()){
+     const sender=activeCall.peerConnection.getSenders().find(s=>s.track?.kind===track.kind);
+     if(sender) await sender.replaceTrack(track);
     }
-    try {
-      peer = new Peer(undefined, {debug: 1});
-    } catch (err) {
-      setMyId('Gagal memulai layanan panggilan: ' + err.message);
-      status('Layanan panggilan tidak dapat dimulai. Muat ulang halaman.');
-      return;
-    }
-    peer.on('open', id => {
-      myPeerId = id;
-      $('myId').textContent = id;
-      $('copyBtn').disabled = false;
-      setMyId('ID kamu sudah siap. Bagikan ID ini kepada pacar.');
-    });
-    peer.on('call', call => {
-      if (!localStream) {
-        status('Ada panggilan masuk. Aktifkan kamera terlebih dahulu, lalu minta pacar menghubungi lagi.');
-        return;
-      }
-      if (currentCall) currentCall.close();
-      currentCall = call;
-      call.answer(localStream);
-      attachCallEvents(call);
-      status('Panggilan tersambung. Kalian sekarang bisa saling melihat. ❤️');
-      $('endBtn').disabled = false;
-    });
-    peer.on('error', err => {
-      const messages = {
-        'peer-unavailable':'ID tidak ditemukan atau pacar sedang tidak terhubung. Periksa kembali ID-nya.',
-        'network':'Koneksi internet bermasalah. Periksa jaringan kalian.',
-        'unavailable-id':'ID panggilan sedang digunakan. Muat ulang halaman.'
-      };
-      status(messages[err.type] || ('Terjadi kendala: ' + err.type + '. Coba muat ulang halaman.'));
-    });
-    peer.on('disconnected', () => setMyId('Koneksi layanan terputus. Muat ulang halaman untuk mencoba lagi.'));
+   }
+   old.getTracks().forEach(t=>t.stop());
   }
+  cameraStatus('Kamera dan mikrofon aktif.');
+ }catch(e){cameraStatus(e.name==='NotAllowedError'?'Izin kamera/mikrofon ditolak. Izinkan melalui pengaturan browser.':'Gagal membuka kamera: '+e.message);}
+}
 
-  async function startCamera(){
-    try{
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        status('Kamera memerlukan halaman HTTPS atau localhost. Buka website melalui link HTTPS.');
-        return;
-      }
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720}},
-        audio:true
-      });
-      const oldStream = localStream;
-      localStream = newStream;
-      localVideo.srcObject = localStream;
-      setPlaceholder('localPlaceholder', false);
-      $('callBtn').disabled = !myPeerId;
-      $('micBtn').disabled = false;
-      $('cameraBtn').disabled = false;
-      if (oldStream) {
-        if (currentCall && currentCall.peerConnection) {
-          const senders = currentCall.peerConnection.getSenders();
-          for (const track of newStream.getTracks()) {
-            const sender = senders.find(s => s.track && s.track.kind === track.kind);
-            if (sender) await sender.replaceTrack(track);
-          }
-        }
-        oldStream.getTracks().forEach(t => t.stop());
-      }
-      status('Kamera dan mikrofon aktif. Bagikan ID kamu untuk mulai video call.');
-      $('startBtn').textContent = 'Kamera aktif';
-    }catch(err){
-      status(err.name === 'NotAllowedError'
-        ? 'Izin kamera/mikrofon ditolak. Izinkan akses kamera dan mikrofon di browser.'
-        : 'Tidak bisa membuka kamera: ' + err.message);
-    }
-  }
+function attachCall(call){
+ call.on('stream',remote=>{$('remoteVideo').srcObject=remote;$('remoteVideo').play().catch(()=>{});callStatus('Video call aktif. Kalian sudah terhubung ❤️');});
+ call.on('close',()=>resetCall('Panggilan berakhir.'));
+ call.on('error',()=>resetCall('Panggilan terputus. Periksa koneksi internet.'));
+}
+function resetCall(message){
+ activeCall=null;$('remoteVideo').srcObject=null;$('endBtn').disabled=true;callStatus(message);
+}
+async function callFriend(){
+ const phone=normalizePhone($('friendPhone').value);
+ if(phone.length<8||phone.length>15){callStatus('Masukkan nomor HP pacar dengan benar.');return;}
+ if(!stream){callStatus('Aktifkan kamera kamu terlebih dahulu.');return;}
+ if(!peer?.open){callStatus('Layanan panggilan belum siap. Tunggu sebentar.');return;}
+ if(phone===phoneNumber){callStatus('Masukkan nomor HP pacar, bukan nomor akunmu sendiri.');return;}
+ $('callBtn').disabled=true;callStatus('Mencari akun pacar...');
+ try{
+   const {data,error}=await client.rpc('find_video_peer_by_phone',{p_phone:phone});
+   if(error) throw error;
+   const peerId=Array.isArray(data)?data[0]?.peer_id:data?.peer_id;
+   if(!peerId){callStatus('Nomor belum terdaftar atau pacar sedang tidak online. Minta pacar masuk ke website dahulu.');return;}
+   callStatus('Memanggil pacar...');
+   const call=peer.call(peerId,stream);
+   if(!call){callStatus('Panggilan gagal dimulai. Coba lagi.');return;}
+   activeCall=call;attachCall(call);$('endBtn').disabled=false;
+ }catch(e){callStatus('Gagal mencari nomor: '+e.message+'. Pastikan SQL setup sudah dijalankan.');}
+ finally{$('callBtn').disabled=false;}
+}
 
-  function attachCallEvents(call){
-    call.on('stream', stream => {
-      remoteVideo.srcObject = stream;
-      setPlaceholder('remotePlaceholder', false);
-      remoteVideo.play().catch(()=>{});
-      status('Video call aktif! ❤️');
-    });
-    call.on('close', () => resetCall('Panggilan telah berakhir.'));
-    call.on('error', () => resetCall('Panggilan terputus. Periksa koneksi internet.'));
-  }
+$('authBtn').addEventListener('click',authenticate);
+$('toggleAuth').addEventListener('click',()=>setAuthMode(!registering));
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')authenticate();});
+$('cameraStart').addEventListener('click',startCamera);
+$('callBtn').addEventListener('click',callFriend);
+$('micBtn').addEventListener('click',()=>{
+ if(!stream)return;micEnabled=!micEnabled;stream.getAudioTracks().forEach(t=>t.enabled=micEnabled);
+ $('micBtn').textContent=micEnabled?'Matikan mikrofon':'Nyalakan mikrofon';
+ cameraStatus(micEnabled?'Mikrofon dinyalakan.':'Mikrofon dimatikan.');
+});
+$('flipBtn').addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';await startCamera();});
+$('endBtn').addEventListener('click',()=>{if(activeCall)activeCall.close();resetCall('Panggilan kamu akhiri.');});
+$('logoutBtn').addEventListener('click',async()=>{
+ if(activeCall)activeCall.close();if(peer)peer.destroy();if(stream)stream.getTracks().forEach(t=>t.stop());
+ await client.auth.signOut();sessionUser=null;phoneNumber='';peer=null;stream=null;setLoggedIn(false);setAuthMode(false);authStatus('Kamu sudah keluar.');
+});
 
-  function resetCall(message){
-    currentCall = null;
-    remoteVideo.srcObject = null;
-    setPlaceholder('remotePlaceholder', true);
-    $('endBtn').disabled = true;
-    status(message);
-  }
-
-  function makeCall(){
-    const id = $('peerIdInput').value.trim();
-    if (!localStream) { status('Aktifkan kamera kamu terlebih dahulu.'); return; }
-    if (!id) { status('Masukkan ID panggilan pacar.'); return; }
-    if (id === myPeerId) { status('Kamu tidak bisa menelepon ID milik sendiri.'); return; }
-    if (!peer || !myPeerId) { status('Layanan panggilan belum siap. Tunggu sebentar.'); return; }
-    if (currentCall) currentCall.close();
-    status('Menghubungi pacar... Pastikan pacar sudah membuka website dan menyalakan kamera.');
-    const call = peer.call(id, localStream);
-    if (!call) { status('Panggilan tidak dapat dimulai. Periksa ID dan coba lagi.'); return; }
-    currentCall = call;
-    attachCallEvents(call);
-    $('endBtn').disabled = false;
-  }
-
-  $('startBtn').addEventListener('click', startCamera);
-  $('callBtn').addEventListener('click', makeCall);
-  $('copyBtn').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(myPeerId); status('ID berhasil disalin. Kirimkan kepada pacar.'); }
-    catch(e) { status('Tidak bisa menyalin otomatis. Tekan lama ID lalu pilih Salin.'); }
-  });
-  $('micBtn').addEventListener('click', () => {
-    if (!localStream) return;
-    micOn = !micOn;
-    localStream.getAudioTracks().forEach(t => t.enabled = micOn);
-    $('micBtn').textContent = micOn ? 'Matikan mikrofon' : 'Nyalakan mikrofon';
-    status(micOn ? 'Mikrofon dinyalakan.' : 'Mikrofon dimatikan.');
-  });
-  $('cameraBtn').addEventListener('click', async () => {
-    facingMode = facingMode === 'user' ? 'environment' : 'user';
-    await startCamera();
-  });
-  $('endBtn').addEventListener('click', () => {
-    if (currentCall) currentCall.close();
-    resetCall('Panggilan telah kamu akhiri.');
-  });
-
-  // Load PeerJS asynchronously so a slow or blocked CDN cannot freeze page setup.
-  function loadPeerLibrary(){
-    setMyId('Memuat layanan panggilan...');
-    const sources = [
-      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
-      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
-    ];
-    let index = 0;
-    function tryNext(){
-      if (index >= sources.length) {
-        setMyId('Layanan panggilan gagal dimuat. Periksa internet atau coba lagi nanti.');
-        status('Tombol kamera tetap bisa dicoba, tetapi panggilan belum tersedia karena PeerJS gagal dimuat.');
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = sources[index++];
-      script.async = true;
-      script.onload = () => {
-        if (typeof Peer === 'undefined') { script.remove(); tryNext(); return; }
-        initPeer();
-      };
-      script.onerror = () => { script.remove(); tryNext(); };
-      document.head.appendChild(script);
-    }
-    tryNext();
-  }
-  loadPeerLibrary();
+if(setupClient()){
+ client.auth.getSession().then(({data})=>{
+   if(data.session){
+    sessionUser=data.session.user;
+    // Recover phone from the alias email for an existing login session.
+    phoneNumber=(sessionUser.email||'').split('@')[0];
+    enterApp();
+   }
+ });
+}
 })();
 </script>
-</body>
-</html>
+</body></html>
